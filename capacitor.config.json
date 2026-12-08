@@ -5,11 +5,15 @@
   "server": {
     "url": "https://deliveryosapp.com/rider/login",
     "androidScheme": "https",
-    "cleartext": false
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "deliveryosapp.com"
+    ]
   },
   "android": {
     "useLegacyBridge": true,
-    "appendUserAgent": "DeliveryOSRider/3"
+    "appendUserAgent": "DeliveryOSRider/4"
   },
   "ios": {
     "contentInset": "never",

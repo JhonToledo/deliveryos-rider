@@ -13,7 +13,7 @@ Shell de Capacitor que carga el sitio en vivo: `server.url` = `https://deliveryo
 ## Reglas que no se pueden olvidar
 - **Canales Android inmutables**: si cambia sonido o vibracion, id nuevo (`ofertas_v3`) en `MainActivity.java`, `PUSH_CHANNEL_RIDER` de `app.py` (repo deliveryos) y el borrado del canal viejo.
 - `res/raw`: minusculas, sin guiones, sin empezar por digito (`alerta_pedido.mp3` = `static/3_firma_doble.mp3` del servidor).
-- `appendUserAgent: DeliveryOSRider/<build>` (hoy 3) para que el dashboard distinga el APK; subirlo con `versionCode`/`versionName` (hoy 3 / 1.2 segun lo documentado en `deliveryos`).
+- `appendUserAgent: DeliveryOSRider/<build>` (hoy 4) para que el dashboard distinga el APK; subirlo con `versionCode`/`versionName` (hoy 4 / 1.3, desde el 2026-12-07).
 - El `server.url` **ya no lleva `?bypass=`** (quitado el 2026-11-24, paso M15: la tienda esta abierta). Si algun dia se vuelve a cerrar con `COMING_SOON=1`, el rider no llegaria al login. No volver a meter la clave en una app que va a las tiendas.
 - `node_modules/` e `.idea/` no se versionan.
 
@@ -34,6 +34,11 @@ En un equipo nuevo falta `android/local.properties`: `sdk.dir=C:/Users/<usuario>
 - `clean` borra `android/app/build`: antes, copiar cualquier APK que se quiera conservar.
 - Primer paquete firmado (2026-11-24): `DeliveryOS-Repartidor-1.2-codigo3.aab`. Revisado por dentro: paquete, version, API 36, no es de depuracion, abre la direccion correcta sin `?bypass` y esta firmado con la llave nueva. **No probado en un telefono**. Subirlo a Play Console lo hace el dueño.
 - Un telefono con el APK de depuracion instalado debe **desinstalarlo** antes de instalar la app desde Play (la firma es distinta).
+
+## Página «Sin conexión» y navegación en iPhone (2026-12-07)
+- `www/offline.html` (con `www/offline-logo.png`): copia de la página «Sin conexión» del sitio (`templates/offline.html` del repo deliveryos). Capacitor la abre con `server.errorPath` cuando la pantalla del sitio no puede cargar, por ejemplo la primera vez que se abre la app sin internet (después lo cubre el service worker del sitio). Comprueba la señal con `https://deliveryosapp.com/api/version` (modo `no-cors`: la respuesta no se lee) y al volver abre `server.url`; claro u oscuro según el teléfono; si la app vuelve aquí tres veces en 30 s deja de reintentar sola. En Android esa página no tiene los plugins de Capacitor (no los usa). Si cambia la página del sitio, copiar aquí el cambio (guion `preparar_apps.py` de la sesión, no versionado: la página es este archivo).
+- `server.allowNavigation` lleva `deliveryosapp.com`: en iPhone Capacitor abre en Safari toda navegación de la ventana principal cuya dirección no empiece por `server.url` (por ejemplo del login al panel o a `/track/...`); con el dominio en la lista se queda en la app. En Android no cambia nada (ahí decide el dominio).
+- Probado en Chromium (claro, oscuro, sin señal y vuelta con señal). **No probado en un teléfono.**
 
 ## Flujo de trabajo
 Documenta aqui todo cambio nativo. Commits en espanol, primera linea maximo 72 caracteres.
